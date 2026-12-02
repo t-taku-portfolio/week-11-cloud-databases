@@ -7,7 +7,9 @@ authors = [
     { name = "taku-local-raspb", email = "207686657+t-taku-portfolio@users.noreply.github.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "pytest>=9.2.0",
+]
 
 [project.scripts]
 week-11-cloud-database = "week_11_cloud_database:main"
