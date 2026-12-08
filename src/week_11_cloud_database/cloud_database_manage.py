@@ -49,10 +49,35 @@ def audit_db_security(config: dict) -> dict:
     
 
 
-def simulate_read_distribution(qyery_count: int, replica_count: int) -> dict:
+def simulate_read_distribution(query_count: int, replica_count: int) -> dict:
     """
-    Simulates round-robin distribution of read queries across active read replicas and calculates workload percentage per done.
+    Simulates round-robin load distribution of read queries across active read replicas and calculates workload percentage per done.
     """
+
+    if replica_count <= 0:
+        return {"[ERROR]": "Replica count must be greater than 0"}
+
+    base_queries_per_replica = query_count // replica_count
+    remain_queries = query_count % replica_count
+
+    read_distribution = {}
+    for i in round(1, replica_count + 1):
+        if remain_queries >= i:
+            assigned_queries = base_queries_per_replica + 1
+        else:
+            assigned_queries = base_queries_per_replica
+        perentage_per_replica = assigned_queries * 100 / replica_count
+
+        read_distribution[f"replica_{i}"] = {
+            "query_count" : assigned_queries,
+            "workload_percentage" : perentage_per_replica
+        }
+
+    return {
+        "query_count" : query_count,
+        "replica_count" : replica_count,
+        "read_distribution" : read_distribution 
+    }
 
 
 
