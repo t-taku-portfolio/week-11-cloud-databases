@@ -7,6 +7,13 @@ def validate_db_subnet_group(subnets: list) -> bool:
     Verifies that a list of subnets contains at least two distinct Availability Zones(e.g, ["japanese-az", "japanene-az2"] ) to confirm Multi-AZ eligibility.
     """
 
+    azs = []
+    for s in subnets:
+        val = s.get("availability_zone")
+        if val is not None:
+            azs.append(val)
+    
+
 
 
 def audit_db_security(config: dict) -> dict:
@@ -85,3 +92,7 @@ def save_as_json(obj: dict, target_dir_path: None) -> str:
     """
     Save the target objecth as json, named database_audit_report.json, at current directory.
     """
+
+
+the_subnets = [ipaddress.IPv4Address('192.0.2.0'), ipaddress.IPv4Address('192.0.2.1')]
+validate_db_subnet_group(the_subnets)
