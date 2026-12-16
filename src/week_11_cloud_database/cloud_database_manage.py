@@ -1,4 +1,8 @@
+import datetime
 import ipaddress
+import json
+import zoneinfo
+from pathlib import Path
 
 
 def validate_db_subnet_group(subnets: list) -> bool:
@@ -8,11 +12,15 @@ def validate_db_subnet_group(subnets: list) -> bool:
 
     azs = []
     for s in subnets:
-        val = s.get("physical_zone")
-        if val is not None:
-            azs.append(val)
-            
-    
+        phy_zone = s.get("physicalZone", "not found")
+        if phy_zone is not None:
+            azs.append(phy_zone)
+
+    uniques = list(dict.fromkeys(azs))
+    print("function: validate db subnet group")
+    print(uniques)
+
+    return len(azs) >= 1
 
 
 
@@ -88,13 +96,37 @@ def simulate_read_distribution(query_count: int, replica_count: int) -> dict:
 
 
 
-def save_as_json(obj: dict, target_dir_path: None) -> str:
+def save_as_json(obj_dict: dict, target_dir: None) -> str:
     """
     Save the target objecth as json, named database_audit_report.json, at current directory.
     """
 
+    JAPAN_TOKYO = zoneinfo.ZoneInfo("Asia/Tokyo")
+    timestamp = datetime.datetime.now(JAPAN_TOKYO).strftime("%Y_%m_%d")
+    obj_dict["timestamp"] = timestamp
 
-availability_zone_mappings = [
-    {"physicalZone" : "japaneast_az1"},
-    {"physicalZone" : "japaneast_az2"}]
-validate_db_subnet_group(availability_zone_mappings)
+    if target_dir is None:
+        target_dir = Path.cwd()
+    file_path = Path(target_dir) / "database_audit_report.json"
+
+    try:
+        with open(file_path, "w") as f:
+            json.dump(obj= obj_dict, fp= f, indent= 4)
+    except FileNotFoundError:
+        print("Target file is not found")
+        raise
+
+    return file_path
+
+
+
+if __name__ == "__main__":
+
+
+
+    availability_zone_mappings = [
+        {"physicalZone" : "japaneast_az1"},
+        {"physicalZone" : "japaneast_az2"}]
+
+    is_validate_db_subnet = validate_db_subnet_group(availability_zone_mappings)
+    print(f"has multi AZs: {is_validate_db_subnet}")
