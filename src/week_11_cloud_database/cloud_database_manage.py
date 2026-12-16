@@ -121,12 +121,15 @@ def save_as_json(obj_dict: dict, target_dir: None) -> str:
 
 
 if __name__ == "__main__":
-
-
-
     availability_zone_mappings = [
         {"physicalZone" : "japaneast_az1"},
         {"physicalZone" : "japaneast_az2"}]
 
     is_validate_db_subnet = validate_db_subnet_group(availability_zone_mappings)
     print(f"has multi AZs: {is_validate_db_subnet}")
+
+    report_dict = {
+        "Database Redundancy" : is_validate_db_subnet
+    }
+
+    print(save_as_json(report_dict))
