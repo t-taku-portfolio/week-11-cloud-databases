@@ -1,5 +1,14 @@
+## Functions
+### validate_db_subnet_group
+- You can see the availability zone mapping in Azure CLI with the following command.
+```
+az account list-location
+```
+
+
+## RoadMap
 - [] Implement validate_db_subnet_group
-- [] Implement audit_db_security
-- [] Implement simulate_read_distribution
-- [] Implement save_as_json
+- [x] Implement audit_db_security
+- [x] Implement simulate_read_distribution
+- [x] Implement save_as_json
 - [] Write tests

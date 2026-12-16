@@ -1,17 +1,17 @@
 import ipaddress
 
 
-
 def validate_db_subnet_group(subnets: list) -> bool:
     """
-    Verifies that a list of subnets contains at least two distinct Availability Zones(e.g, ["japanese-az", "japanene-az2"] ) to confirm Multi-AZ eligibility.
+    Verifies that a list of subnets contains at least two distinct Availability Zones(e.g, ["japaneast-az1", "japaneast-az2"] ) to confirm Multi-AZ eligibility.
     """
 
     azs = []
     for s in subnets:
-        val = s.get("availability_zone")
+        val = s.get("physical_zone")
         if val is not None:
             azs.append(val)
+            
     
 
 
@@ -33,7 +33,7 @@ def audit_db_security(config: dict) -> dict:
 
     # Check SSL enforcement
     if not ssl_enabled:
-        issues.append(f"Security Warning: In-transit SSL/TLS encryption is disabled.")
+        issues.append("Security Warning: In-transit SSL/TLS encryption is disabled.")
 
     # Check for public IP exposure
     try:
@@ -42,7 +42,7 @@ def audit_db_security(config: dict) -> dict:
             issues.append(f"CRITICAL: Host IP {host} is a PUBLIC address. Database must be private!")
     except ValueError:
         if "public" in host.lower():
-            issues.append(f"Warning: Hostname indicates a publicly accessible endpoint.")
+            issues.append("Warning: Hostname indicates a publicly accessible endpoint.")
 
     is_compliant = len(issues) == 0
 
@@ -94,5 +94,7 @@ def save_as_json(obj: dict, target_dir_path: None) -> str:
     """
 
 
-the_subnets = [ipaddress.IPv4Address('192.0.2.0'), ipaddress.IPv4Address('192.0.2.1')]
-validate_db_subnet_group(the_subnets)
+availability_zone_mappings = [
+    {"physicalZone" : "japaneast_az1"},
+    {"physicalZone" : "japaneast_az2"}]
+validate_db_subnet_group(availability_zone_mappings)
